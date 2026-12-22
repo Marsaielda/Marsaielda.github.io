@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>Portfolio</title>
+        <meta name="description" content="Portfolio of Ida Altenstedt: software engineer and interaction designer. About me, soft skills, programming projects, creative writing and interaction design.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="stylesheet" href="variables.css">
+        <link rel="stylesheet" href="index.css">
+
+        <link rel="icon" type="image/png" href="favicon-32x32.png">
+        
+    </head>
+    <body>
+        <header>
+            <div class="star">
+                <img class="logo" src="logo1.svg" alt="Return button.">
+                <a href="index.html"> <div class="return"></div> </a>
+            </div>
+            
+
+            <h1>Portfolio</h1>
+            <!-- 
+            <nav>
+                <a role="button" href="">Soft skills</a>
+                <a role="button" href="">Interaction Design</a>
+                <a role="button" href="">Creative Writing</a>
+                <a role="button" href="">Programming Projects</a>
+                <a role="button" href="">About Me</a>
+            </nav> 
+            -->
+        </header>
+
+       
+
+        <main>
+            <div class="carousel-container">
+                <div class="carousel-3d" id="carousel"> 
+
+                    <div id="CW" class="CW box">
+                        <div class="symbol"></div>
+                        <div class="text"> 
+                            <p>
+                                I have a passion for creative writing and <b>narrative design</b>, which has been a good outlet for my more creative side throughout the years. 
+                            </p>
+                            <p>
+                                Over the last decade, I have constructed an expansive original world, 
+                                managing <b>character frameworks</b>, <b>complex lore systems</b>, and <b>multi-arc storylines</b>. 
+                            </p>
+                            <p>
+                                Some short stories have been published on <a href="https://archiveofourown.org/users/Marsaielda">Archive of Our Own</a>.
+                            </p>
+                        </div>
+                    </div>
+                    <div id="PP" class="PP box">
+                        <div class="symbol"></div>
+                        <div class="text"> 
+<p>
+Throughout my education, I have worked with a wide range of programming languages, including <b>Java</b>, <b>Python</b>, <b>C#</b>, <b>Haskell</b>, <b>C</b>, and <b>Assembler</b>, as well as database design using <b>SQL</b>.
+</p>
+
+<p>
+I have also gained further expertise in web development using <b>HTML</b>, <b>CSS</b>, <b>PHP</b>, and <b>JavaScript</b>, both from <i>ChalmersHindret</i> and from the creation of this website.
+</p>
+                        </div>
+                    </div>
+                    <div id="AM" class="AM box">
+                        <div class="symbol"></div>
+                        <div class="text"> 
+                            <p>
+                                Hello, I am Ida and welcome to my portfolio. <br>
+                                I am a native Swedish speaker with full professional proficiency in English.
+                            </p>
+                            <p>
+                            I hold a Bachelor’s degree in <i>Software Engineering</i> and a Master’s in <i>Interaction Design and Technologies</i>, 
+                            both from <i>Chalmers University of Technology</i>.
+                            <!-- I am an analytical problem solver with a sharp eye for detail and 
+                            I have had a long-term passion for creative writing and narrative design. -->
+                            </p>
+                            <p>
+                                Ida Altenstedt <br>
+                                ida.altenstedt@gmail.com <br>
+                                <a href="https://www.linkedin.com/in/ida-altenstedt-b346a125b/" target="_blank">LinkedIn</a> <br>
+                                <a href="Ida_Altenstedt_CV_EN.pdf" target="_blank">CV</a>
+                            </p>
+                        </div>
+                    </div>
+                    <div id="SS" class="SS box">
+                        <div class="symbol"></div>
+                        <div class="text"> 
+                            <p>
+                            My core strengths lie in my <b>creativity</b>, my passion for <b>problem-solving</b>, and my <b>attention to detail</b>. 
+                            </p>
+                            <p>
+                            I excel at visualizing the interplay between different components, whether they are pure code or combined with user interfaces. 
+                            This overview allows me to <b>anticipate challenges</b> and <b>mitigate potential problems</b> before they are implemented.
+                            </p>
+                            <p>
+                            I am also a <b>quick learner</b> who <b>finishes what I start</b>, and I have experience working in collaborative and <b>agile environments</b>, as well as on my own.
+                            </p>
+                        </div>
+                    </div>
+                    <div id="ID" class="ID box">
+                        <div class="symbol"></div>
+                        <div class="text"> 
+                            <p>
+                            My Master’s program focused around UI/UX design and is where I explored <b>user-centered design methodologies</b>.
+                            </p>
+                            <p>
+                            I gained <b>hands-on UI/UX experience</b> during my 2025 summer internship at <i>Industrial Path Solutions</i>, 
+                            where I <b>analyzed their existing user interface</b>, provided <b>usability feedback</b>, 
+                            and generated concrete ideas for future interface development.
+                            </p>
+                            <p>
+                            My work with <i>ChalmersHindret</i> in 2021–2022 is another example of my early UI design, as I was responsible for the Jumbotron.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <button id="prevBtn" class="controls"></button>
+                <button id="nextBtn" class="controls"></button>
+                
+            </div>
+
+            <div id="startUp">
+                <div id="animate_fifth" class="start_animation"> </div>
+                <div id="animate_fourth" class="start_animation"> </div>
+                <div id="animate_third" class="start_animation"> </div>
+                <div id="animate_second" class="start_animation"> </div>
+                <div id="animate_first" class="start_animation"> </div>
+            </div>
+
+        </main>
+        <!-- defer (without async) runs the scripts in this order, after the page is parsed -->
+        <script src="carousel.js" defer></script>
+        <script src="point-objects.js" defer></script>
+    </body>
+</html>

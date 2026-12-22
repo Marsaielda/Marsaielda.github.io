@@ -1,0 +1,11 @@
+:root{
+    --primary-bg-colour: black;
+    --header-colour: grey;
+    --secondary-bg-colour: rgb(41, 41, 41);
+    --text-colour: azure;
+    --purple: darkorchid;
+    --red: firebrick;
+    --yellow: goldenrod;
+    --green: limegreen;
+    --blue: royalblue;
+}
