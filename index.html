@@ -121,8 +121,16 @@ I have also gained further expertise in web development using <b>HTML</b>, <b>CS
 
                 </div>
 
-                <button id="prevBtn" class="controls" aria-label="Previous section" aria-controls="carousel"></button>
-                <button id="nextBtn" class="controls" aria-label="Next section" aria-controls="carousel"></button>
+                <!-- One dot per section, in the same order as around the carousel.
+                     carousel.js marks the open one (aria-current) and shows them
+                     once the start-up is done. -->
+                <div class="carousel-dots" role="group" aria-label="Choose a section">
+                    <button class="dot" style="--dot-colour: var(--purple)" data-index="0" aria-label="Creative Writing" aria-controls="carousel"></button>
+                    <button class="dot" style="--dot-colour: var(--red)" data-index="1" aria-label="Programming Projects" aria-controls="carousel"></button>
+                    <button class="dot" style="--dot-colour: var(--yellow)" data-index="2" aria-label="About Me" aria-controls="carousel"></button>
+                    <button class="dot" style="--dot-colour: var(--green)" data-index="3" aria-label="Soft Skills" aria-controls="carousel"></button>
+                    <button class="dot" style="--dot-colour: var(--blue)" data-index="4" aria-label="Interaction Design" aria-controls="carousel"></button>
+                </div>
                 
             </section>
 

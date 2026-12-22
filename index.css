@@ -120,7 +120,8 @@ main {
   justify-content: center;
   align-items: center;
   height: calc(100% - 110px); /* the screen below the header (100px + 2 x 5px padding) */
-  min-height: 500px;          /* never shorter than a box (see --box-height) */
+  min-height: 520px;          /* room for a box (see --box-height) and the dots under it */
+  touch-action: pan-y;        /* sideways swipes turn the carousel (carousel.js); up and down still scrolls */
 }
 
 /* For screen readers only: invisible, but still read out. */
@@ -143,6 +144,9 @@ main {
   width: 70vw;
   height: 100%;
   position: relative;
+  /* Tall enough for the 400px teardrop and its 25px hop when it opens;
+     a longer text scrolls inside its text box instead of being cut off. */
+  --box-height: max(60vh, 460px);
 }
 .carousel-3d {
   width: 100%;
@@ -151,9 +155,6 @@ main {
 }
 .box {
   position: absolute;
-  /* Tall enough for the 400px teardrop and its 25px hop when it opens;
-     a longer text scrolls inside its text box instead of being cut off. */
-  --box-height: max(60vh, 460px);
   width: 70vw;
   height: var(--box-height);
   left: 10px;
@@ -167,6 +168,11 @@ main {
 
   display: none; /*Javascript carousel makes them visible (as flex)*/
 
+  /* The boxes are much wider than their teardrop and lie on top of each
+     other, so only the teardrop and the text box take clicks. Otherwise the
+     front box would catch clicks meant for the side drops. */
+  pointer-events: none;
+
   /* Layout of an open box: the teardrop (symbol) and the text box sit side by
      side as one group, centred in the box, with a gap between them.
      Percentages are of the box's width. */
@@ -176,48 +182,53 @@ main {
   /* Where the centre of the teardrop ends up when the box is open. */
   --symbol-open-left: calc(50% - (var(--gap) + var(--text-width)) / 2);
 }
-/*carousel buttons*/
-#prevBtn{
-    /* 10px from the screen edge: the carousel container starts 15vw in */
-    left: calc(10px - 15vw);
-    width: 100px;
-    aspect-ratio: 1/2;
-    clip-path: polygon(100% 0,0 50%,100% 100%);
-}
-#nextBtn{
-    /* 10px from the screen edge: the carousel container starts 15vw in */
-    right: calc(10px - 15vw);
-    width: 100px;
-    padding: 0;
-    aspect-ratio: 1/2;
-    clip-path: polygon(0 0,100% 50%,0 100%);
-}
-.controls {
-    background: var(--header-colour);
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: transform 0.2s;
-    /* keep the arrows above the teardrops (carousel.js gives them z-index up to 1000) */
+/* The five dots under the carousel, one per section (in index.html).
+   Each button is 28px for an easy tap; the coloured dot is drawn inside it. */
+.carousel-dots{
     position: absolute;
-    z-index: 2000;
-    top: calc(50% - 100px); /* level with the middle of the teardrops (arrows are 200px high) */
-
-    display: none; /*Javascript carousel makes them visible again*/
+    top: calc(50% + var(--box-height) / 2 + 4px); /* just under the boxes */
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2000; /* above the teardrops (carousel.js gives them up to 1000) */
+    display: none; /* carousel.js shows them (as flex) after the start-up */
+    gap: 6px;
 }
-.controls:hover {
-  transform: scale(1.1);
-  background: var(--secondary-bg-colour);
+.dot{
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
 }
-/* Keyboard focus: the arrow shape (clip-path) would cut off a normal focus
-   outline, so the arrow lights up instead. */
-.controls:focus-visible {
-  background: var(--text-colour);
+.dot::before{
+    content: "";
+    display: block;
+    width: 12px;
+    height: 12px;
+    margin: auto;
+    border-radius: 50%;
+    background: var(--dot-colour);
+    opacity: 0.55;
+    transition: transform 0.2s, opacity 0.2s;
 }
-.controls:active {
-    transform: scale(1);
-    background: var(--header-colour);
-    box-shadow: 5px 10px #888888;
+.dot:hover::before{
+    opacity: 1;
+}
+/* The open section: full colour, bigger, with a light ring. */
+.dot[aria-current="true"]::before{
+    opacity: 1;
+    transform: scale(1.35);
+    box-shadow: 0 0 0 2px var(--text-colour);
+}
+.dot:focus-visible{
+    outline: 2px solid var(--text-colour);
+    outline-offset: 0;
+}
+/* Clicking a teardrop that isn't open turns the carousel to it. */
+.box:not(.open) .symbol{
+    cursor: pointer;
 }
 
 
@@ -333,6 +344,7 @@ main {
     max-height: calc(100% - 10px); /* longer texts scroll inside the box */
     overflow-y: auto;
     font-size: larger;
+    pointer-events: auto; /* see .box */
 
     background-color: var(--secondary-bg-colour);
     border-radius: 20px;
@@ -367,6 +379,7 @@ main {
     }
 }
 .symbol{
+    pointer-events: auto; /* see .box */
     position: absolute;
     left: 50%;
     margin-left: calc(var(--symbol-width) / -2); /* negative half the width */
@@ -436,7 +449,7 @@ main {
         flex-shrink: 0;
     }
     .text{
-        margin: 10px 0 30px;
+        margin: 44px 0 30px; /* room for the dots between teardrop and text */
         width: min(90vw, 560px); /* wider than the box: it overflows evenly on both sides */
         max-height: none;
         visibility: hidden; /* only the open section's text takes part */
@@ -444,10 +457,8 @@ main {
     .box.open .text{
         visibility: visible;
     }
-    #prevBtn, #nextBtn{ /* ids, to win over the width set on #prevBtn/#nextBtn above */
-        /* smaller, so they cover less of the teardrop */
-        width: 50px;
-        top: 170px; /* level with the middle of the teardrop: 20px + 200px - half of 100px */
+    .carousel-dots{
+        top: 428px; /* right under the teardrop (20px + 400px) */
     }
     @keyframes open_symbol {
         0%{

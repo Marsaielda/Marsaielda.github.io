@@ -1,7 +1,7 @@
 const carousel = document.getElementById("carousel");
 const items = document.querySelectorAll(".box");
-const prevBtn = document.getElementById("prevBtn");
-const nextBtn = document.getElementById("nextBtn");
+const dotRow = document.querySelector(".carousel-dots");
+const dots = document.querySelectorAll(".dot");
 let currentItemIndex = 2; //about me
 const statusText = document.getElementById("carouselStatus");
 
@@ -10,8 +10,15 @@ const statusText = document.getElementById("carouselStatus");
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* Only the open section can be reached with the keyboard or read by a
-   screen reader; "inert" switches the closed ones off. */
-items.forEach(item => { item.inert = true; });
+   screen reader. For the closed ones, "inert" switches off the text box
+   (its links), and aria-hidden hides the section from screen readers.
+   The closed teardrops can still be clicked with a mouse or a finger. */
+function setClosed(item, closed) {
+  item.lastElementChild.inert = closed; // the .text
+  if (closed) item.setAttribute('aria-hidden', 'true');
+  else item.removeAttribute('aria-hidden');
+}
+items.forEach(item => setClosed(item, true));
 
 const angleStep = 360 / items.length;
 
@@ -241,46 +248,121 @@ function rotateCarousel(direction) {
   animationFrame = requestAnimationFrame(step);
 }
 
-prevBtn.addEventListener("click", () => carouselMove(-1));
-nextBtn.addEventListener("click", () => carouselMove(1));
+/* Ways to turn the carousel
+   -------------------------
+   All of them call carouselMove(steps): +1 is one step to the right
+   (the drop on the right comes to the front), -1 one step to the left,
+   +2/-2 two steps (a back drop comes to the front). */
 
-/* The left and right arrow keys turn the carousel too, once it is ready
-   (when the arrow buttons are showing). */
+let ready = false;  // true once the start-up is done
+let moving = false; // true from closing one section until the next is open
+
+/* The shortest way round to section `index`: -2 to +2 steps. */
+function stepsTo(index) {
+  let steps = ((index - currentItemIndex) % items.length + items.length) % items.length;
+  if (steps > items.length / 2) steps -= items.length;
+  return steps;
+}
+
+// The dots: go to that section.
+dots.forEach(dot => {
+  dot.addEventListener("click", () => carouselMove(stepsTo(Number(dot.dataset.index))));
+});
+
+// Clicking a teardrop that isn't open turns the carousel to it. (The open
+// one will later be a link to its own page.)
+items.forEach((item, index) => {
+  item.firstElementChild.addEventListener("click", () => {
+    if (index !== currentItemIndex) carouselMove(stepsTo(index));
+  });
+});
+
+/* The left and right arrow keys. */
 document.addEventListener("keydown", event => {
-  if (prevBtn.style.display !== 'flex') return;
   if (event.target.closest && event.target.closest('input, textarea, select')) return;
   if (event.key === 'ArrowLeft') { event.preventDefault(); carouselMove(-1); }
   if (event.key === 'ArrowRight') { event.preventDefault(); carouselMove(1); }
 });
 
+/* Swiping on a touch screen. A finger that moves sideways more than
+   SWIPE_DISTANCE (and more sideways than up or down) is a swipe: the
+   carousel turns, and the tap that might follow is cancelled, so a swipe
+   that starts on a teardrop never opens it. A finger that hardly moves is
+   a normal tap. Up-and-down still scrolls the page (touch-action in index.css). */
+const SWIPE_DISTANCE = 40; // px
+const swipeArea = document.querySelector("main");
+let swipeStart = null;
+let swipedAt = -Infinity;
+
+swipeArea.addEventListener("pointerdown", event => {
+  if (event.pointerType === 'mouse') return; // only fingers and pens
+  swipeStart = { x: event.clientX, y: event.clientY };
+});
+swipeArea.addEventListener("pointerup", event => {
+  if (!swipeStart) return;
+  const dx = event.clientX - swipeStart.x;
+  const dy = event.clientY - swipeStart.y;
+  swipeStart = null;
+  if (Math.abs(dx) > SWIPE_DISTANCE && Math.abs(dx) > Math.abs(dy)) {
+    swipedAt = performance.now();
+    carouselMove(dx < 0 ? 1 : -1); // finger to the left: the right-hand drop comes in
+  }
+});
+swipeArea.addEventListener("pointercancel", () => { swipeStart = null; });
+// Cancel the click that follows a swipe (before it reaches a drop or a link).
+swipeArea.addEventListener("click", event => {
+  if (performance.now() - swipedAt < 500) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+}, true);
+
 /* Uncomment to automatically go to next slide every 5 seconds
 setInterval(() => {
-  nextBtn.click();
+  carouselMove(1);
 }, 5000);
 */
 
-function carouselMove(direction){
+function carouselMove(steps){
+  // Wait for the start-up, and for the last move to finish.
+  if (!ready || moving || steps === 0) return;
+  moving = true;
   closeBox(currentItemIndex);
   setTimeout(function () {
-    rotateCarousel(direction);
-    shiftCurrentBoxIndex(direction);
+    rotateCarousel(steps);
+    shiftCurrentBoxIndex(steps);
+    updateDots();
   }, 350);
   setTimeout(function () {
     openBox(currentItemIndex)
   }, 700);
 }
 
+/* Mark the open section's dot (screen readers hear it as "current"). */
+function updateDots() {
+  dots.forEach(dot => {
+    dot.setAttribute('aria-current', Number(dot.dataset.index) === currentItemIndex ? 'true' : 'false');
+  });
+}
+
+/* Show the dots and accept input: the end of the start-up. */
+function carouselReady() {
+  dotRow.style.display = 'flex';
+  updateDots();
+  ready = true;
+  openBox(currentItemIndex);
+}
+
 
 function closeBox(index){
   items[index].classList.remove('open');
-  items[index].inert = true;
+  setClosed(items[index], true);
   items[index].firstElementChild.style['animation'] = 'close_symbol 0.25s ease-in-out forwards'; //close old
   items[index].lastElementChild.style['animation'] = 'close_text 0.1s linear forwards'; //close old
 }
 
-function shiftCurrentBoxIndex(direction){
-  currentItemIndex = (currentItemIndex + direction) % items.length;
-  if(currentItemIndex < 0){ currentItemIndex = items.length - 1};
+function shiftCurrentBoxIndex(steps){
+  currentItemIndex = ((currentItemIndex + steps) % items.length + items.length) % items.length;
 }
 
 function openBox(index){
@@ -288,8 +370,9 @@ function openBox(index){
     items[index].firstElementChild.style['animation'] = 'open_symbol 1s ease-in-out forwards'; //open new
     items[index].lastElementChild.style['animation'] = 'open_text 0.5s linear forwards 0.5s'; //open new
     items[index].classList.add('open');
-    items[index].inert = false;
+    setClosed(items[index], false);
     if (statusText) statusText.textContent = items[index].getAttribute('aria-label');
+    moving = false;
   }, 400)
 };
 
@@ -413,9 +496,7 @@ function runStartUp() {
       currAngle = finalAngle;
       turnDuration = 1500;
       turnEasing = easings.glide;
-      prevBtn.style.display = 'flex';
-      nextBtn.style.display = 'flex';
-      openBox(currentItemIndex);
+      carouselReady();
     }
   }
   requestAnimationFrame(frame);
@@ -430,9 +511,7 @@ document.addEventListener('DOMContentLoaded', () => {
     items.forEach(item => { item.style.display = 'flex'; });
     render();
     turnDuration = 0;
-    prevBtn.style.display = 'flex';
-    nextBtn.style.display = 'flex';
-    openBox(currentItemIndex);
+    carouselReady();
     return;
   }
   alignIntro();
