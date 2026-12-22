@@ -114,17 +114,11 @@ main {
   margin-top: 300px;
   width:70vw;
   position: relative;
-  perspective: 500000px;
 }
 .carousel-3d {
   width: 100%;
   height: 100%;
   position: absolute;
-  transform-style: preserve-3d;
-
-  /* transition: transform 2s cubic-bezier(0.19, 1, 0.22, 1); */ /*moved to Javascript carousel*/
-
-
 }
 .box {
   position: absolute;
@@ -136,22 +130,32 @@ main {
   overflow: hidden;
   align-items: center;
   justify-content: center;
-  /* Hide a box while it faces away from the viewer, so the boxes at the
-     back of the carousel don't show through (mirrored) behind the front one. */
-  backface-visibility: hidden;
+  /* carousel.js moves, scales and turns each box (translateX, scale, rotateY)
+     to place its teardrop on the circle; boxes further back get a lower z-index. */
 
   display: none; /*Javascript carousel makes them visible (as flex)*/
+
+  /* Layout of an open box: the teardrop (symbol) and the text box sit side by
+     side as one group, centred in the box, with a gap between them.
+     Percentages are of the box's width. */
+  --symbol-width: 266.667px;          /* same as .point: 400px high, 2/3 wide */
+  --gap: 60px;                        /* space between teardrop and text box */
+  --text-width: min(45%, 560px);      /* wider text box, capped on big screens */
+  /* Where the centre of the teardrop ends up when the box is open. */
+  --symbol-open-left: calc(50% - (var(--gap) + var(--text-width)) / 2);
 }
 /*carousel buttons*/
 #prevBtn{
-    margin-left: -10vw;
+    /* 10px from the screen edge: the carousel container starts 15vw in */
+    margin-left: calc(10px - 15vw);
     float: left;
     width: 100px;
     aspect-ratio: 1/2;
     clip-path: polygon(100% 0,0 50%,100% 100%);
 }
 #nextBtn{
-    margin-right: -10vw;
+    /* 10px from the screen edge: the carousel container starts 15vw in */
+    margin-right: calc(10px - 15vw);
     float:right;
     width: 100px;
     padding: 0;
@@ -164,6 +168,9 @@ main {
     border-radius: 5px;
     cursor: pointer;
     transition: transform 0.2s;
+    /* keep the arrows above the teardrops (carousel.js gives them z-index up to 1000) */
+    position: relative;
+    z-index: 2000;
 
     display: none; /*Javascript carousel makes them visible again*/
 }
@@ -260,6 +267,11 @@ main {
     font-size: 200%;
     /*white-space: normal;*/
 }
+/* The back of a teardrop (see carousel.js): no label, so we never see
+   mirrored text. The picture stays visible on purpose. */
+.facing-away .inner p{
+    visibility: hidden;
+}
 .inner img{
     height: 210px;
     -webkit-mask-image: linear-gradient(white 80%, transparent 100%);
@@ -274,9 +286,13 @@ main {
 #SS .text{outline-color: var(--green);}
 #ID .text{outline-color: var(--blue);}
 .text{
-    margin-left: 30%;
+    /* The text box is centred by the box's flex layout. A left margin of
+       teardrop + gap pushes it right so that teardrop, gap and text box
+       together are centred (see the variables on .box). */
+    margin-left: calc(var(--symbol-width) + var(--gap));
     padding: 20px;
-    width: 30%;  
+    box-sizing: border-box; /* width includes the padding */
+    width: var(--text-width);
     
     height: fit-content;
     overflow-y: auto;
@@ -292,7 +308,7 @@ main {
 .symbol{
     position: absolute;
     left: 50%;
-    margin-left: -133.333333333px; /* negative half the width */
+    margin-left: calc(var(--symbol-width) / -2); /* negative half the width */
 }
 
 @keyframes open_symbol {
@@ -302,20 +318,19 @@ main {
     30%{
         transform: translateY(-25px);
         left: 50%;
-        margin-left: -133.333333333px;
     }
     70%{
-        left: 35%;
+        left: var(--symbol-open-left);
         transform: translateY(-25px);
     }
     100%{
-        left: 35%;
+        left: var(--symbol-open-left);
         transform: translateY(0);
     }
 }
 @keyframes close_symbol {
     0%{
-        left: 35%;
+        left: var(--symbol-open-left);
     }
     100%{
     }
