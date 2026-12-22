@@ -14,8 +14,8 @@
     <body>
         <header>
             <div class="star">
-                <img class="logo" src="logo1.svg" alt="Return button.">
-                <a href="index.html"> <div class="return"></div> </a>
+                <img class="logo" src="logo1.svg" alt="">
+                <a href="index.html" aria-label="Back to the start page"> <div class="return"></div> </a>
             </div>
             
 
@@ -34,10 +34,12 @@
        
 
         <main>
-            <div class="carousel-container">
+            <section class="carousel-container" aria-roledescription="carousel" aria-label="Portfolio sections">
+                <!-- Screen readers hear the name of the section that opens. -->
+                <p id="carouselStatus" class="visually-hidden" aria-live="polite"></p>
                 <div class="carousel-3d" id="carousel"> 
 
-                    <div id="CW" class="CW box">
+                    <div id="CW" class="CW box" role="group" aria-roledescription="section" aria-label="Creative Writing">
                         <div class="symbol"></div>
                         <div class="text"> 
                             <p>
@@ -52,7 +54,7 @@
                             </p>
                         </div>
                     </div>
-                    <div id="PP" class="PP box">
+                    <div id="PP" class="PP box" role="group" aria-roledescription="section" aria-label="Programming Projects">
                         <div class="symbol"></div>
                         <div class="text"> 
 <p>
@@ -64,7 +66,7 @@ I have also gained further expertise in web development using <b>HTML</b>, <b>CS
 </p>
                         </div>
                     </div>
-                    <div id="AM" class="AM box">
+                    <div id="AM" class="AM box" role="group" aria-roledescription="section" aria-label="About Me">
                         <div class="symbol"></div>
                         <div class="text"> 
                             <p>
@@ -85,7 +87,7 @@ I have also gained further expertise in web development using <b>HTML</b>, <b>CS
                             </p>
                         </div>
                     </div>
-                    <div id="SS" class="SS box">
+                    <div id="SS" class="SS box" role="group" aria-roledescription="section" aria-label="Soft Skills">
                         <div class="symbol"></div>
                         <div class="text"> 
                             <p>
@@ -100,7 +102,7 @@ I have also gained further expertise in web development using <b>HTML</b>, <b>CS
                             </p>
                         </div>
                     </div>
-                    <div id="ID" class="ID box">
+                    <div id="ID" class="ID box" role="group" aria-roledescription="section" aria-label="Interaction Design">
                         <div class="symbol"></div>
                         <div class="text"> 
                             <p>
@@ -119,12 +121,13 @@ I have also gained further expertise in web development using <b>HTML</b>, <b>CS
 
                 </div>
 
-                <button id="prevBtn" class="controls"></button>
-                <button id="nextBtn" class="controls"></button>
+                <button id="prevBtn" class="controls" aria-label="Previous section" aria-controls="carousel"></button>
+                <button id="nextBtn" class="controls" aria-label="Next section" aria-controls="carousel"></button>
                 
-            </div>
+            </section>
 
-            <div id="startUp">
+            <!-- Only decoration: the same drops as in the carousel, so hidden from screen readers. -->
+            <div id="startUp" aria-hidden="true">
                 <div id="animate_fifth" class="start_animation"> </div>
                 <div id="animate_fourth" class="start_animation"> </div>
                 <div id="animate_third" class="start_animation"> </div>

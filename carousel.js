@@ -3,6 +3,15 @@ const items = document.querySelectorAll(".box");
 const prevBtn = document.getElementById("prevBtn");
 const nextBtn = document.getElementById("nextBtn");
 let currentItemIndex = 2; //about me
+const statusText = document.getElementById("carouselStatus");
+
+/* Visitors who have asked their system for less motion get no intro and
+   no turning animation: the carousel jumps straight to the next section. */
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Only the open section can be reached with the keyboard or read by a
+   screen reader; "inert" switches the closed ones off. */
+items.forEach(item => { item.inert = true; });
 
 const angleStep = 360 / items.length;
 
@@ -224,7 +233,7 @@ function rotateCarousel(direction) {
 
   cancelAnimationFrame(animationFrame);
   function step(now) {
-    const t = Math.min((now - start) / duration, 1);
+    const t = duration > 0 ? Math.min((now - start) / duration, 1) : 1;
     shownAngle = from + (to - from) * easing(t);
     render();
     if (t < 1) animationFrame = requestAnimationFrame(step);
@@ -234,6 +243,15 @@ function rotateCarousel(direction) {
 
 prevBtn.addEventListener("click", () => carouselMove(-1));
 nextBtn.addEventListener("click", () => carouselMove(1));
+
+/* The left and right arrow keys turn the carousel too, once it is ready
+   (when the arrow buttons are showing). */
+document.addEventListener("keydown", event => {
+  if (prevBtn.style.display !== 'flex') return;
+  if (event.target.closest && event.target.closest('input, textarea, select')) return;
+  if (event.key === 'ArrowLeft') { event.preventDefault(); carouselMove(-1); }
+  if (event.key === 'ArrowRight') { event.preventDefault(); carouselMove(1); }
+});
 
 /* Uncomment to automatically go to next slide every 5 seconds
 setInterval(() => {
@@ -254,6 +272,8 @@ function carouselMove(direction){
 
 
 function closeBox(index){
+  items[index].classList.remove('open');
+  items[index].inert = true;
   items[index].firstElementChild.style['animation'] = 'close_symbol 0.25s ease-in-out forwards'; //close old
   items[index].lastElementChild.style['animation'] = 'close_text 0.1s linear forwards'; //close old
 }
@@ -267,6 +287,9 @@ function openBox(index){
   setTimeout(() => {
     items[index].firstElementChild.style['animation'] = 'open_symbol 1s ease-in-out forwards'; //open new
     items[index].lastElementChild.style['animation'] = 'open_text 0.5s linear forwards 0.5s'; //open new
+    items[index].classList.add('open');
+    items[index].inert = false;
+    if (statusText) statusText.textContent = items[index].getAttribute('aria-label');
   }, 400)
 };
 
@@ -400,6 +423,18 @@ function runStartUp() {
 
 // After all scripts have run (point-objects.js fills in the drops).
 document.addEventListener('DOMContentLoaded', () => {
+  if (reduceMotion) {
+    // No intro: show the carousel straight away with About Me open.
+    document.getElementById('startUp').style.display = 'none';
+    currAngle = shownAngle = angleStep * currentItemIndex + 360;
+    items.forEach(item => { item.style.display = 'flex'; });
+    render();
+    turnDuration = 0;
+    prevBtn.style.display = 'flex';
+    nextBtn.style.display = 'flex';
+    openBox(currentItemIndex);
+    return;
+  }
   alignIntro();
   runIntroExit();
   runStartUp();

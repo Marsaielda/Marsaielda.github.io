@@ -12,10 +12,21 @@ body{
     margin: 0;
     padding: 0;
     color: var(--text-colour);
-   overflow: hidden;
+    /* Cut off what sticks out sideways (drops going round the U-turns), but
+       let the page scroll down if the screen is too short for the content.
+       "clip", unlike "hidden", doesn't turn the body into its own scroll box;
+       older browsers that don't know "clip" use the "hidden" line. */
+    overflow-x: hidden;
+    overflow-x: clip;
 }
 html, body{
     height: 100%;
+}
+html{
+    color-scheme: dark; /* dark scrollbars and form controls */
+    /* Phones zoom out to fit anything that sticks out sideways unless the
+       page itself (html) cuts it off too. */
+    overflow-x: hidden;
 }
 p{
     margin-top: 0%;
@@ -75,6 +86,10 @@ header{
     background-color: darkgray;
     transform: scale(1.3); 
 }
+.star a:focus-visible .return{
+    background-color: darkgray;
+    transform: scale(1.3);
+}
 .star a:active .return{
     background-color: var(--header-colour);
     transform: scale(1); 
@@ -104,15 +119,29 @@ main {
   display: flex ;
   justify-content: center;
   align-items: center;
-  min-height: calc(100% - 100px);
+  height: calc(100% - 110px); /* the screen below the header (100px + 2 x 5px padding) */
+  min-height: 500px;          /* never shorter than a box (see --box-height) */
+}
+
+/* For screen readers only: invisible, but still read out. */
+.visually-hidden{
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
 }
 
 /*Carousel*/
 .carousel-container {
   font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
-  margin: auto;
-  margin-top: 300px;
-  width:70vw;
+  margin: 0 auto;
+  width: 70vw;
+  height: 100%;
   position: relative;
 }
 .carousel-3d {
@@ -122,10 +151,13 @@ main {
 }
 .box {
   position: absolute;
+  /* Tall enough for the 400px teardrop and its 25px hop when it opens;
+     a longer text scrolls inside its text box instead of being cut off. */
+  --box-height: max(60vh, 460px);
   width: 70vw;
-  height: 60vh;
+  height: var(--box-height);
   left: 10px;
-  top: -200px;
+  top: calc(50% - var(--box-height) / 2); /* centred in the space below the header */
 
   overflow: hidden;
   align-items: center;
@@ -147,16 +179,14 @@ main {
 /*carousel buttons*/
 #prevBtn{
     /* 10px from the screen edge: the carousel container starts 15vw in */
-    margin-left: calc(10px - 15vw);
-    float: left;
+    left: calc(10px - 15vw);
     width: 100px;
     aspect-ratio: 1/2;
     clip-path: polygon(100% 0,0 50%,100% 100%);
 }
 #nextBtn{
     /* 10px from the screen edge: the carousel container starts 15vw in */
-    margin-right: calc(10px - 15vw);
-    float:right;
+    right: calc(10px - 15vw);
     width: 100px;
     padding: 0;
     aspect-ratio: 1/2;
@@ -169,14 +199,20 @@ main {
     cursor: pointer;
     transition: transform 0.2s;
     /* keep the arrows above the teardrops (carousel.js gives them z-index up to 1000) */
-    position: relative;
+    position: absolute;
     z-index: 2000;
+    top: calc(50% - 100px); /* level with the middle of the teardrops (arrows are 200px high) */
 
     display: none; /*Javascript carousel makes them visible again*/
 }
 .controls:hover {
   transform: scale(1.1);
   background: var(--secondary-bg-colour);
+}
+/* Keyboard focus: the arrow shape (clip-path) would cut off a normal focus
+   outline, so the arrow lights up instead. */
+.controls:focus-visible {
+  background: var(--text-colour);
 }
 .controls:active {
     transform: scale(1);
@@ -289,6 +325,7 @@ main {
     width: var(--text-width);
     
     height: fit-content;
+    max-height: calc(100% - 10px); /* longer texts scroll inside the box */
     overflow-y: auto;
     font-size: larger;
 
@@ -352,10 +389,35 @@ main {
 
 /* Small devices (portrait tablets and large phones, 600px and up) */
 @media only screen and (max-width: 900px) {
-    .text{
+    /* Narrow screens: the text goes under the teardrop instead of beside it,
+       and the page scrolls down to show all of it. */
+    .box{
+        flex-direction: column;
+        justify-content: flex-start;
+        height: auto;
+        top: 20px;
+        overflow: visible;
+        transform-origin: 50% 200px; /* scale around the teardrop, not the whole box */
+    }
+    .symbol{
+        position: relative;
+        left: auto;
         margin-left: 0;
-        margin-top: 750px;
-        width: 60%;  
+        flex-shrink: 0;
+    }
+    .text{
+        margin: 10px 0 30px;
+        width: min(90vw, 560px); /* wider than the box: it overflows evenly on both sides */
+        max-height: none;
+        visibility: hidden; /* only the open section's text takes part */
+    }
+    .box.open .text{
+        visibility: visible;
+    }
+    #prevBtn, #nextBtn{ /* ids, to win over the width set on #prevBtn/#nextBtn above */
+        /* smaller, so they cover less of the teardrop */
+        width: 50px;
+        top: 170px; /* level with the middle of the teardrop: 20px + 200px - half of 100px */
     }
     @keyframes open_symbol {
         0%{
@@ -402,3 +464,11 @@ main {
 
 /* Extra large devices (large laptops and desktops, 1200px and up) */
 @media only screen and (min-width: 1200px) {}
+
+/* Visitors who have asked their system for less motion: no intro.
+   (carousel.js also skips the intro and the turning animation.) */
+@media (prefers-reduced-motion: reduce) {
+    .start_animation{
+        display: none;
+    }
+}
