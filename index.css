@@ -320,8 +320,13 @@ main {
        teardrop + gap pushes it right so that teardrop, gap and text box
        together are centred (see the variables on .box). */
     margin-left: calc(var(--symbol-width) + var(--gap));
-    padding: 20px;
-    box-sizing: border-box; /* width includes the padding */
+    /* A see-through 12px border keeps the scrollbar inside the coloured
+       outline (which is drawn 4-7px in from the edge), with a small gap.
+       The scrollbar always sits inside the border, never on it.
+       Border 12px + padding 8px = the same 20px around the text as before. */
+    border: 12px solid transparent;
+    padding: 8px;
+    box-sizing: border-box; /* width includes the padding and border */
     width: var(--text-width);
     
     height: fit-content;
@@ -335,6 +340,31 @@ main {
     outline-offset: -7px;
 
     opacity: 0;
+}
+/* The scrollbar inside the text box: a black bar, no track, no arrows.
+   Chrome, Edge and Safari draw it from these ::-webkit-scrollbar rules.
+   (Chrome ignores them if scrollbar-color is also set, so that is only
+   given to browsers without them, below.) */
+.text::-webkit-scrollbar{
+    width: 10px;
+}
+.text::-webkit-scrollbar-track{
+    background: transparent;
+    margin: 6px 0; /* a little more space above and below the bar */
+}
+.text::-webkit-scrollbar-thumb{
+    background: black;
+    border-radius: 5px;
+}
+.text::-webkit-scrollbar-button{
+    display: none; /* no arrows at the top and bottom */
+}
+/* Firefox: the standard way (thumb colour, then track colour).
+   Firefox's scrollbars have no arrows anyway. */
+@supports not selector(::-webkit-scrollbar) {
+    .text{
+        scrollbar-color: black transparent;
+    }
 }
 .symbol{
     position: absolute;
