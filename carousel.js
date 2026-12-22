@@ -271,35 +271,141 @@ function openBox(index){
 };
 
 
+/* Start-up
+   --------
+   The intro (the #startUp drops in index.html/index.css) spins five drops in
+   the middle of the screen, then sends them off to the left one by one,
+   0.2s apart. The carousel takes over from there: each carousel drop
+   appears at the moment its intro drop has left the screen, at the left
+   U-turn (off screen), so it looks like the same drop going round the track
+   and coming back in along the back row. */
+
+const introDrops = ['animate_first', 'animate_second', 'animate_third',
+                    'animate_fourth', 'animate_fifth'].map(id => document.getElementById(id));
+const INTRO_GAP = 200;   // ms between two intro drops (the animation-delay steps in index.css)
+const SETTLE_TIME = 600; // ms for the last part of the start-up, slowing down
+
+/* Put the intro drops exactly where the front carousel drop is, so they
+   have the same size and height. The carousel boxes are still hidden, so
+   show the front one invisibly for a moment to measure it. */
+function alignIntro() {
+  const front = items[0]; // at the front before the carousel has turned
+  front.style.visibility = 'hidden';
+  front.style.display = 'flex';
+  const drop = front.querySelector('.outer').getBoundingClientRect();
+  front.style.display = '';
+  front.style.visibility = '';
+
+  introOffset = drop.left + drop.width / 2 - window.innerWidth / 2; // intro drops are centred on the screen
+  introDrops.forEach(intro => {
+    intro.style.top = drop.top + 'px';
+    intro.style.translate = introOffset + 'px 0'; // separate from the animated rotation (transform)
+  });
+}
+let introOffset = 0; // px the intro drops are moved sideways to line up
+
+/* Send the intro drops off to the left, speeding up as they go, so that
+   when they cross the screen edge they move exactly as fast as the
+   carousel drops do at that spot during the fast part of the start-up.
+   (Like a car joining a motorway at the speed of the traffic.)
+   Each drop starts moving at EXIT_START of its own CSS animation, just
+   before its spin ends, as the old CSS version did. */
+const EXIT_START = 950; // ms into each drop's own animation (50% of 1.9s)
+
+function runIntroExit() {
+  // Where a front-row drop's centre crosses the screen edge, and how fast it
+  // goes there while the carousel turns angleStep every INTRO_GAP ms.
+  let edgeAngle = 0;
+  while (edgeAngle < 180 && xCurve(edgeAngle) < room) edgeAngle += 0.25;
+  const dxPerDegree = xCurve(edgeAngle + 0.5) - xCurve(edgeAngle - 0.5); // over 1 degree
+  const carouselSpeed = dxPerDegree * angleStep / INTRO_GAP; // px per ms
+
+  // Speeding up evenly (x = k * t^2, so speed = 2 * k * t), the drop reaches
+  // that speed exactly when its centre gets to the screen edge.
+  const toEdge = window.innerWidth / 2 + introOffset; // centre to the left edge
+  const k = carouselSpeed * carouselSpeed / (4 * toEdge);
+
+  const animations = introDrops.map(intro => intro.getAnimations()[0]);
+
+  function frame() {
+    let allGone = true;
+    introDrops.forEach((intro, i) => {
+      const animation = animations[i];
+      if (!animation) return;
+      const delay = animation.effect.getTiming().delay;
+      // Time since the animation started (it keeps counting after the
+      // animation itself has finished), minus its delay and EXIT_START.
+      if (animation.startTime === null) { allGone = false; return; } // not started yet
+      const t = document.timeline.currentTime - animation.startTime - delay - EXIT_START;
+      const x = t > 0 ? k * t * t : 0;
+      intro.style.translate = (introOffset - x) + 'px 0';
+      if (intro.getBoundingClientRect().right > 0) allGone = false;
+    });
+    if (!allGone) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* Run the start-up, one frame at a time:
+   1. wait until the first intro drop has left the screen on the left;
+   2. turn the carousel 72deg every INTRO_GAP ms, the same pace as the intro
+      drops leave, so carousel drop i is at the left U-turn (-108deg) just as
+      intro drop i has gone, and show it there;
+   3. once all five are out, slow down until About Me is at the front. */
+function runStartUp() {
+  const uTurn = (angleStep + 2 * angleStep) / 2;            // 108deg
+  const lastShown = uTurn + angleStep * (items.length - 1); // 396deg
+  const finalAngle = angleStep * currentItemIndex + 360;    // 504deg: About Me at the front
+  const speed = angleStep / INTRO_GAP;                      // degrees per ms
+  let startTime = null;
+
+  function frame(now) {
+    if (startTime === null) {
+      if (introDrops[0].getBoundingClientRect().right > 0) {
+        requestAnimationFrame(frame); // the first intro drop is still on screen
+        return;
+      }
+      startTime = now;
+    }
+
+    const t = now - startTime;
+    const fastTime = (lastShown - uTurn) / speed; // until the last drop is shown
+    if (t < fastTime) {
+      shownAngle = uTurn + speed * t;
+    } else {
+      // Slow down smoothly, starting at the same speed (ease-out).
+      const p = Math.min((t - fastTime) / SETTLE_TIME, 1);
+      shownAngle = lastShown + (finalAngle - lastShown) * (1 - (1 - p) * (1 - p));
+    }
+
+    // Show each drop when it reaches the left U-turn.
+    items.forEach((item, index) => {
+      if (shownAngle >= uTurn + angleStep * index) item.style.display = 'flex';
+    });
+    render();
+
+    if (shownAngle < finalAngle) {
+      requestAnimationFrame(frame);
+    } else {
+      currAngle = finalAngle;
+      turnDuration = 1500;
+      turnEasing = easings.glide;
+      prevBtn.style.display = 'flex';
+      nextBtn.style.display = 'flex';
+      openBox(currentItemIndex);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+// After all scripts have run (point-objects.js fills in the drops).
+document.addEventListener('DOMContentLoaded', () => {
+  alignIntro();
+  runIntroExit();
+  runStartUp();
+});
+
 window.addEventListener('load', () => {
   measure(); // again, now that everything (fonts, images) has loaded
   render();
-  turnDuration = 200;
-  turnEasing = easings.linear;
-
-  rotateCarousel(1);
-  setTimeout(() => {
-
-    items.forEach((item, index) => {
-      setTimeout(() => {
-        rotateCarousel(1);
-        item.style.display = 'flex';
-      }, index*200);
-    });
-  }, 1400);
-
-  setTimeout(() => {
-    turnDuration = 500;
-    turnEasing = easings.easeOut;
-    rotateCarousel(1);
-  }, 1400 + (200*items.length));
-
-  setTimeout(() => {
-    turnDuration = 1500;
-    turnEasing = easings.glide;
-    prevBtn.style.display = 'flex';
-    nextBtn.style.display = 'flex';
-    openBox(currentItemIndex);
-  }, 1500 + (200*items.length));
-
 });

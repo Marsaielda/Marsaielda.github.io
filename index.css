@@ -206,25 +206,19 @@ main {
 #animate_third{animation-delay: 0.4s;}
 #animate_fourth{animation-delay: 0.6s;}
 #animate_fifth{animation-delay: 0.8s;}
+/* The intro drops spin one full turn around the centre of their round part.
+   Moving off to the left is done by carousel.js (runIntroExit), so they can
+   speed up to the carousel's speed on any screen size. */
 @keyframes startup {
     0%{
-        margin: auto;
-        left: -100%; right:  -100%; 
         transform: rotate(0);
         animation-timing-function: linear;
     }
-    50%{
-        margin: auto;
-    left: -100%; right:  -100%; 
-    animation-timing-function:ease-in;
-    }
     55%{
         transform: rotate(-1turn);
-
     }
     100%{
         transform: rotate(-1turn);
-        left:-400%;
     }
 }
 
