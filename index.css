@@ -88,6 +88,11 @@ main {
 }
 .dot:hover::before{
     opacity: 1;
+    transform: scale(1.2);
+}
+.dot:active::before{
+    transform: scale(0.85);
+    transition-duration: 0.08s;
 }
 /* The open section: full colour, bigger, with a light ring. */
 .dot[aria-current="true"]::before{
@@ -100,9 +105,25 @@ main {
     outline-offset: 0;
 }
 /* Clicking a teardrop turns the carousel to it, or (the open one) goes to
-   its page. */
+   its page. Pointing at one makes it grow a little; pressing it makes it
+   shrink a little. (Its colour stays the same.) The effect is on the teardrop inside (.outer), not
+   on .symbol, because .symbol's open and close animations set its
+   transform. It grows around the centre of its round part. */
 .symbol{
     cursor: pointer;
+}
+.symbol .outer{
+    transform-origin: 50.5% 65%;
+    transition: transform 0.2s ease;
+}
+@media (hover: hover) { /* not on touch screens, where "hover" sticks after a tap */
+    .symbol:hover .outer{
+        transform: scale(1.04);
+    }
+}
+.symbol:active .outer{
+    transform: scale(0.96);
+    transition-duration: 0.08s;
 }
 /* The "Go to ..." link at the end of each text box. */
 .text .more{
