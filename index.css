@@ -242,6 +242,10 @@ main {
     margin: auto;
     left: -100%; right:  -100%; 
 
+    /* In front of the carousel drops (carousel.js gives them a z-index up
+       to 1000), so the back-row drops coming in pass behind the intro. */
+    z-index: 3000;
+
     transform-origin: 50.5% 65%;
     animation: startup;
     animation-duration: 1.9s;
