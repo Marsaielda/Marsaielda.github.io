@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>Heaven's Library - Portfolio of Ida Altenstedt</title>
+        <meta name="description" content="Heaven's Library: a first-person maze game for the browser by Ida Altenstedt. Play it here.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="stylesheet" href="../../variables.css">
+        <link rel="stylesheet" href="../../base.css">
+        <link rel="stylesheet" href="../../header.css">
+        <link rel="stylesheet" href="../../section.css">
+        <!-- This page's colour: the header line, the box outlines. -->
+        <style>:root{ --section-colour: var(--red); }</style>
+        <link rel="icon" type="image/png" href="../../favicon-32x32.png">
+    </head>
+    <body>
+        <!-- The same header on all five section pages (styles in header.css). -->
+        <header>
+            <div class="star">
+                <img class="logo" src="../../logo1.svg" alt="">
+                <a href="../../" aria-label="Back to the start page"> <div class="return"></div> </a>
+            </div>
+            <h1 class="site-title">Heaven's Library</h1>
+            <nav aria-label="Sections">
+                <a href="../../creative-writing/" style="--link-colour: var(--purple)">Creative Writing</a>
+                <a href="../../programming-projects/" style="--link-colour: var(--red)" aria-current="true">Programming Projects</a>
+                <a href="../../about-me/" style="--link-colour: var(--yellow)">About Me</a>
+                <a href="../../soft-skills/" style="--link-colour: var(--green)">Soft Skills</a>
+                <a href="../../interaction-design/" style="--link-colour: var(--blue)">Interaction Design</a>
+            </nav>
+        </header>
+
+        <main class="section-page">
+            <p class="back-link"><a href="../"><span aria-hidden="true">&larr;</span> All programming projects</a></p>
+
+            <!-- The game itself, from its own site (repo PP_heavens-library), in a frame.
+                 Same site, so the game can capture the mouse; allow="fullscreen" lets
+                 its menu's "Full screen" button work. -->
+            <div class="game-frame">
+                <iframe src="/PP_heavens-library/" title="Heaven's Library, the game" allow="fullscreen"></iframe>
+            </div>
+            <p class="game-links">
+                <span>Esc pauses the game and frees the mouse.</span>
+                <a href="/PP_heavens-library/">Play on its own page</a>
+            </p>
+
+            <section class="section-block">
+                <h2>About the game</h2>
+                <p>
+                    Explore an endless library of bookshelves and white marble, in first person.
+                    Its floors are linked by hidden passages that look exactly like the corridors around them,
+                    so you may never notice you've moved. Find the Last Gate, and if you're curious,
+                    look for the garden hidden under the glass dome. A new library opens every Monday.
+                </p>
+            </section>
+
+            <section class="section-block">
+                <h2>Controls</h2>
+                <ul>
+                    <li><b>W A S D</b> or the <b>arrow keys</b>: walk</li>
+                    <li><b>Shift</b>: run</li>
+                    <li><b>Mouse</b>: look around (click the game first)</li>
+                    <li><b>Esc</b>: pause, and free the mouse</li>
+                </ul>
+            </section>
+
+            <section class="section-block">
+                <h2>How I made it</h2>
+                <p class="placeholder">How the game was made, from the Java prototype to the browser, is coming here soon.</p>
+                <p class="buttons">
+                    <a class="button secondary" href="https://github.com/Marsaielda/PP_heavens-library">Code on GitHub</a>
+                </p>
+            </section>
+        </main>
+    </body>
+</html>

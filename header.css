@@ -70,8 +70,9 @@ header{
 }
 
 /* Links to the five sections (on the section pages), each with a line in
-   its own colour (set with --link-colour on the link). The page you are
-   on (aria-current="page") is filled with its colour. */
+   its own colour (set with --link-colour on the link). The section you are
+   in is filled with its colour: aria-current="page" on its own page,
+   aria-current="true" on a page inside it (like a game page). */
 nav{
     align-self: center;
     display: flex;
@@ -90,7 +91,7 @@ nav a:visited{
 }
 nav a:hover,
 nav a:focus-visible,
-nav a[aria-current="page"]{
+nav a[aria-current]{
     color: var(--text-colour);
     background-color: var(--link-colour);
 }
