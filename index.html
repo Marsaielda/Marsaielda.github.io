@@ -6,6 +6,8 @@
         <meta name="description" content="Portfolio of Ida Altenstedt: software engineer and interaction designer. About me, soft skills, programming projects, creative writing and interaction design.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="stylesheet" href="variables.css">
+        <link rel="stylesheet" href="base.css">
+        <link rel="stylesheet" href="header.css">
         <link rel="stylesheet" href="index.css">
 
         <link rel="icon" type="image/png" href="favicon-32x32.png">
@@ -19,7 +21,7 @@
             </div>
             
 
-            <h1>Portfolio</h1>
+            <h1 class="site-title">Portfolio</h1>
             <!-- 
             <nav>
                 <a role="button" href="">Soft skills</a>
@@ -39,7 +41,7 @@
                 <p id="carouselStatus" class="visually-hidden" aria-live="polite"></p>
                 <div class="carousel-3d" id="carousel"> 
 
-                    <div id="CW" class="CW box" role="group" aria-roledescription="section" aria-label="Creative Writing">
+                    <div id="CW" class="CW box" data-page="creative-writing/" role="group" aria-roledescription="section" aria-label="Creative Writing">
                         <div class="symbol"></div>
                         <div class="text"> 
                             <p>
@@ -52,9 +54,10 @@
                             <p>
                                 Some short stories have been published on <a href="https://archiveofourown.org/users/Marsaielda">Archive of Our Own</a>.
                             </p>
+                            <p class="more"><a href="creative-writing/">Go to Creative Writing <span aria-hidden="true">&rarr;</span></a></p>
                         </div>
                     </div>
-                    <div id="PP" class="PP box" role="group" aria-roledescription="section" aria-label="Programming Projects">
+                    <div id="PP" class="PP box" data-page="programming-projects/" role="group" aria-roledescription="section" aria-label="Programming Projects">
                         <div class="symbol"></div>
                         <div class="text"> 
 <p>
@@ -64,9 +67,10 @@ Throughout my education, I have worked with a wide range of programming language
 <p>
 I have also gained further expertise in web development using <b>HTML</b>, <b>CSS</b>, <b>PHP</b>, and <b>JavaScript</b>, both from <i>ChalmersHindret</i> and from the creation of this website.
 </p>
+                            <p class="more"><a href="programming-projects/">Go to Programming Projects <span aria-hidden="true">&rarr;</span></a></p>
                         </div>
                     </div>
-                    <div id="AM" class="AM box" role="group" aria-roledescription="section" aria-label="About Me">
+                    <div id="AM" class="AM box" data-page="about-me/" role="group" aria-roledescription="section" aria-label="About Me">
                         <div class="symbol"></div>
                         <div class="text"> 
                             <p>
@@ -85,9 +89,10 @@ I have also gained further expertise in web development using <b>HTML</b>, <b>CS
                                 <a href="https://www.linkedin.com/in/ida-altenstedt-b346a125b/" target="_blank">LinkedIn</a> <br>
                                 <a href="Ida_Altenstedt_CV_EN.pdf" target="_blank">CV</a>
                             </p>
+                            <p class="more"><a href="about-me/">Go to About Me <span aria-hidden="true">&rarr;</span></a></p>
                         </div>
                     </div>
-                    <div id="SS" class="SS box" role="group" aria-roledescription="section" aria-label="Soft Skills">
+                    <div id="SS" class="SS box" data-page="soft-skills/" role="group" aria-roledescription="section" aria-label="Soft Skills">
                         <div class="symbol"></div>
                         <div class="text"> 
                             <p>
@@ -100,9 +105,10 @@ I have also gained further expertise in web development using <b>HTML</b>, <b>CS
                             <p>
                             I am also a <b>quick learner</b> who <b>finishes what I start</b>, and I have experience working in collaborative and <b>agile environments</b>, as well as on my own.
                             </p>
+                            <p class="more"><a href="soft-skills/">Go to Soft Skills <span aria-hidden="true">&rarr;</span></a></p>
                         </div>
                     </div>
-                    <div id="ID" class="ID box" role="group" aria-roledescription="section" aria-label="Interaction Design">
+                    <div id="ID" class="ID box" data-page="interaction-design/" role="group" aria-roledescription="section" aria-label="Interaction Design">
                         <div class="symbol"></div>
                         <div class="text"> 
                             <p>
@@ -116,6 +122,7 @@ I have also gained further expertise in web development using <b>HTML</b>, <b>CS
                             <p>
                             My work with <i>ChalmersHindret</i> in 2021–2022 is another example of my early UI design, as I was responsible for the Jumbotron.
                             </p>
+                            <p class="more"><a href="interaction-design/">Go to Interaction Design <span aria-hidden="true">&rarr;</span></a></p>
                         </div>
                     </div>
 

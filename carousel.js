@@ -269,11 +269,13 @@ dots.forEach(dot => {
   dot.addEventListener("click", () => carouselMove(stepsTo(Number(dot.dataset.index))));
 });
 
-// Clicking a teardrop that isn't open turns the carousel to it. (The open
-// one will later be a link to its own page.)
+// Clicking a teardrop that isn't open turns the carousel to it; clicking the
+// open one goes to its page (data-page in index.html). For the keyboard and
+// screen readers, the "Go to ..." link in the text box does the same.
 items.forEach((item, index) => {
   item.firstElementChild.addEventListener("click", () => {
     if (index !== currentItemIndex) carouselMove(stepsTo(index));
+    else if (!moving && item.classList.contains('open')) window.location.href = item.dataset.page;
   });
 });
 

@@ -1,0 +1,108 @@
+/* The header, shared by every page. Change it here and it changes on the
+   start page and on all five section pages.
+
+   Each section page sets its own colour in a small <style> in its <head>:
+       :root{ --section-colour: var(--red); }
+   and the header draws a line in that colour along its bottom, like the
+   coloured line around the text boxes. The start page sets no colour, so
+   it has no line. */
+header{
+    position: relative;
+    box-sizing: border-box; /* the 5px padding is inside the 110px */
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    margin: 0;
+    padding: 5px;
+    width: 100%;
+    min-height: 110px;
+    background-color: var(--header-colour);
+    /* the section's line, 3px, drawn inside the header so it adds no height */
+    box-shadow: inset 0 -3px 0 var(--section-colour, transparent);
+}
+
+/* The star: the logo, with a pentagon in its middle that lights up when
+   you point at it. The whole star is a link back to the start page. */
+.star{
+    flex: none;
+    position: relative;
+    height: 100px;
+}
+.logo{
+    display: block;
+    height: 100%;
+}
+.star a{
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100px;
+    height: 100%;
+    cursor: pointer;
+}
+.return{
+    background-color: var(--header-colour);
+    top: 39px;
+    left: 35px;
+    position: absolute;
+    width: 30px;
+    aspect-ratio: 1;
+    clip-path: polygon(50% 100%,2% 65%,21% 10%,79% 10%,98% 65%); /*pentagon */
+    transition: transform 0.1s ease, box-shadow 0.3s ease;
+}
+.star a:hover .return,
+.star a:focus-visible .return{
+    background-color: darkgray;
+    transform: scale(1.3);
+}
+.star a:active .return{
+    background-color: var(--header-colour);
+    transform: scale(1);
+}
+
+/* The page's title next to the star: "Portfolio" on the start page, the
+   section's name on the section pages. */
+.site-title{
+    margin: 0.67em 0;
+    padding: 0 20px 0 10px;
+    font-size: 2em;
+    font-weight: bold;
+}
+
+/* Links to the five sections (on the section pages), each with a line in
+   its own colour (set with --link-colour on the link). The page you are
+   on (aria-current="page") is filled with its colour. */
+nav{
+    align-self: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: var(--ui-font);
+}
+nav a,
+nav a:visited{
+    padding: 8px 12px;
+    border-radius: 15px;
+    color: var(--text-colour);
+    text-decoration: none;
+    background-color: var(--secondary-bg-colour);
+    box-shadow: inset 0 -3px 0 var(--link-colour);
+}
+nav a:hover,
+nav a:focus-visible,
+nav a[aria-current="page"]{
+    color: var(--text-colour);
+    background-color: var(--link-colour);
+}
+nav a:focus-visible{
+    outline: 2px solid var(--text-colour);
+}
+
+/* Narrow screens: the links go on their own row under the star. */
+@media only screen and (max-width: 900px) {
+    nav{
+        flex-basis: 100%;
+        padding: 0 0 14px;
+        font-size: 0.9em;
+    }
+}

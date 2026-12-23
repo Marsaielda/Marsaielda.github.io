@@ -1,0 +1,51 @@
+/* Shared by the five section pages: the layout under the header.
+   Each page's own colour is --section-colour (set in its <head>). */
+.section-page{
+    box-sizing: border-box;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 20px 60px;
+    font-family: var(--ui-font);
+    font-size: larger;
+}
+/* A block of content: dark box with a line in the section's colour, the
+   same as the text boxes in the carousel. */
+.section-block{
+    margin-bottom: 30px;
+    padding: 28px 32px;
+    border-radius: 20px;
+    background-color: var(--secondary-bg-colour);
+    outline: 3px solid var(--section-colour);
+    outline-offset: -7px;
+}
+.section-page h1,
+.section-page h2{
+    margin: 0 0 16px;
+}
+.section-page p:last-child{
+    margin-bottom: 0;
+}
+/* Text that is waiting to be written. */
+.placeholder{
+    font-style: italic;
+    opacity: 0.7;
+}
+
+/* Narrow screens: a smaller title in the header, so long section names
+   like "Programming Projects" fit next to the star. (Here and not in
+   header.css, so the start page keeps its big "Portfolio".) */
+@media only screen and (max-width: 900px) {
+    .site-title{
+        font-size: 1.5em;
+        margin: 1em 0;
+    }
+}
+
+@media only screen and (max-width: 600px) {
+    .section-page{
+        padding: 24px 12px 40px;
+    }
+    .section-block{
+        padding: 22px 20px;
+    }
+}

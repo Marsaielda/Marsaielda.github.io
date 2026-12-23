@@ -1,119 +1,5 @@
-body{
-    /*https://projects.verou.me/css3patterns/#starry-night*/
-    background-color:black;
-    background-image:
-    radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 40px),
-    radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px),
-    radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 40px),
-    radial-gradient(rgba(255,255,255,.4), rgba(255,255,255,.1) 2px, transparent 30px);
-    background-size: 550px 550px, 350px 350px, 250px 250px, 150px 150px;
-    background-position: 0 0, 40px 60px, 130px 270px, 70px 100px;
-
-    margin: 0;
-    padding: 0;
-    color: var(--text-colour);
-    /* Cut off what sticks out sideways (drops going round the U-turns), but
-       let the page scroll down if the screen is too short for the content.
-       "clip", unlike "hidden", doesn't turn the body into its own scroll box;
-       older browsers that don't know "clip" use the "hidden" line. */
-    overflow-x: hidden;
-    overflow-x: clip;
-}
-html, body{
-    height: 100%;
-}
-html{
-    color-scheme: dark; /* dark scrollbars and form controls */
-    /* Phones zoom out to fit anything that sticks out sideways unless the
-       page itself (html) cuts it off too. */
-    overflow-x: hidden;
-}
-p{
-    margin-top: 0%;
-}
-
-/* Order matters: link, visited, hover, focus, active ("LoVe HAte").
-   A later rule wins, so :visited must come before :hover and :focus. */
-a{
-    color: var(--text-colour);
-}
-a:visited{
-    color: grey;
-}
-a:hover{
-    color: rgb(192, 192, 192);
-}
-a:focus{
-    color: darkgray;
-}
-
-
-header{
-    margin: 0;
-    padding: 5px;
-    width: 100%;
-    height: 100px;
-    background-color: var(--header-colour);
-}
-
-.star{
-    float: left;
-    height: inherit;
-}
-.logo{
-    float: left;
-    height: inherit;
-}
-.star a{
-    height: inherit;
-    left: 5px;
-    top:5px;
-    width: 100px;
-    position: absolute;
-    cursor: pointer;
-}
-.return{
-    background-color: var(--header-colour);
-    top: 39px;
-    left: 35px;
-    position: absolute;
-    width: 30px;
-    aspect-ratio: 1;
-    clip-path: polygon(50% 100%,2% 65%,21% 10%,79% 10%,98% 65%); /*pentagon */
-    transition: transform 0.1s ease, box-shadow 0.3s ease;
-}
-.star a:hover .return{
-    background-color: darkgray;
-    transform: scale(1.3); 
-}
-.star a:focus-visible .return{
-    background-color: darkgray;
-    transform: scale(1.3);
-}
-.star a:active .return{
-    background-color: var(--header-colour);
-    transform: scale(1); 
-}
-
-
-h1{
-    padding-left: 10px;
-    padding-right: 20px;
-    float: left;
-}
-nav{
-    float: left;
-    margin-top: 35px;
-}
-nav a{
-    padding: 10px;
-    background-color: red;
-    border-radius: 15px;
-}
-nav a:hover{
-    background-color: lightcoral;
-}
-
+/* Only the start page: the carousel and the start-up animation.
+   (base.css and header.css are shared with the section pages.) */
 
 main {
   display: flex ;
@@ -122,19 +8,6 @@ main {
   height: calc(100% - 110px); /* the screen below the header (100px + 2 x 5px padding) */
   min-height: 520px;          /* room for a box (see --box-height) and the dots under it */
   touch-action: pan-y;        /* sideways swipes turn the carousel (carousel.js); up and down still scrolls */
-}
-
-/* For screen readers only: invisible, but still read out. */
-.visually-hidden{
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border: 0;
 }
 
 /*Carousel*/
@@ -226,9 +99,16 @@ main {
     outline: 2px solid var(--text-colour);
     outline-offset: 0;
 }
-/* Clicking a teardrop that isn't open turns the carousel to it. */
-.box:not(.open) .symbol{
+/* Clicking a teardrop turns the carousel to it, or (the open one) goes to
+   its page. */
+.symbol{
     cursor: pointer;
+}
+/* The "Go to ..." link at the end of each text box. */
+.text .more{
+    margin-top: 1em;
+    margin-bottom: 0;
+    text-align: right;
 }
 
 
